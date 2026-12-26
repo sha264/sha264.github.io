@@ -9,16 +9,16 @@
 /* Treepad のツリー表示の値。長さは em（13px = 1em）で、文字の大きさを変えると全体が拡大縮小する */
 :root {
   color-scheme: light dark;
-  --surface: #fff; --ink: #202020; --dot: #ccc; --wire: #9a9a9a;
-  --node: #e3f0e7; --hover: #e5e5e5; --focus: #226348;
+  --surface: #fff; --ink: #202020; --wire: #9a9a9a;
+  --root: #a9d3b8; --node: #e3f0e7; --hover: #e5e5e5; --focus: #226348;
 }
 @media (prefers-color-scheme: dark) {
-  :root { --surface: #1f1f1f; --ink: #ccc; --dot: #313131; --node: #313633; --hover: #4e5c53; --focus: #a9d3b8; }
+  :root { --surface: #1f1f1f; --ink: #ccc; --root: #4e5c53; --node: #313633; --hover: #4e5c53; --focus: #a9d3b8; }
 }
 * { box-sizing: border-box; }
 body {
   margin: 0; height: 100vh; height: 100dvh; overflow: hidden; overflow: clip; touch-action: none; cursor: grab; -webkit-user-select: none; user-select: none; background: var(--surface); color: var(--ink);
-  font: 450 min(13px, calc((100vw - 14px) * 13 / 230))/1.48 -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", sans-serif;
+  font: 450 min(13px, calc((100vw - 14px) * 13 / 320))/1.48 -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", sans-serif;
   font-synthesis: none; -webkit-text-size-adjust: 100%; text-size-adjust: 100%;
 }
 /* 画面の中央を基準に置く。--x --y が動かした量、--z が倍率で、下の script が変える */
@@ -45,8 +45,8 @@ symbol { overflow: visible; }
 path { fill: none; stroke: var(--wire); stroke-width: 1.5px; vector-effect: non-scaling-stroke; }
 li::after { content: ""; position: absolute; top: -.75px; left: 0; width: 100%; height: 1.5px; background: var(--wire); pointer-events: none; grid-column: 2 / 3; grid-row: var(--at); opacity: calc(1 - var(--turn) * var(--turn)); }
 
-/* いちばん左の点 */
-i { grid-column: 1; grid-row: 29 / 31; align-self: center; width: .615em; height: .615em; border-radius: 50%; background: var(--dot); }
+/* 名前のノード */
+main > div > span { background: var(--root); font-weight: 720; }
 main > div > ul > li > span, main > div > ul > li > div > span { font-weight: 650; }
 
 /* 何番目の子か（--i）と、子の数（--n）。12個まで */
@@ -66,8 +66,8 @@ li:nth-child(12) { --i: 12; } li:first-child:nth-last-child(12), li:first-child:
 </head>
 <body>
 <svg style="width:0;height:0" aria-hidden="true"><symbol id="w" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 0C45 0 55 100 100 100"/></symbol></svg>
-<main aria-label="ビジュアル図鑑">
-<div><i></i>
+<main>
+<div><span>ビジュアル図鑑</span>
 <ul>
 <li class="b"><svg aria-hidden="true"><use href="#w"/></svg><div><span><a href="https://www.treepad.app/">Treepad</a></span>
 <ul>
