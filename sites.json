@@ -2,7 +2,7 @@
   "show_unlisted": true,
   "sites": {
     "socionics-pages": {
-      "description": "ソシオニクスの入門と早見表",
+      "description": "入門と早見表",
       "links": [
         { "label": "入門", "path": "beginner.html" },
         { "label": "早見表", "path": "reference.html" }
