@@ -1,0 +1,13 @@
+name: 端末に保存できるようにする
+description: 公開するフォルダの各ページに保存の道具（/offline.js）を差し込み、ファイル一覧表 offline.json を作る
+inputs:
+  path:
+    description: 公開するフォルダ
+    required: true
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      run: node "$GITHUB_ACTION_PATH/build.mjs" "$DIR"
+      env:
+        DIR: ${{ inputs.path }}
