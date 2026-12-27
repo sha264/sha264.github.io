@@ -134,12 +134,23 @@ test('更新の途中で切れたら古い版のまま使え、次は続きか�
   await page.close();
 });
 
+test('たまに失敗するファイルがあっても、取り直して1回で保存し終える', async () => {
+  publish('v4b'); const failed = new Set();
+  block = p => p.startsWith('/world-map/') && !p.endsWith('offline.json') && !failed.has(p) && failed.add(p);
+  const page = await open('/');
+  await until('v4b の待機', () => page.run(`${count('staged/world-map')} === 1`));
+  assert.ok(failed.size >= 3); block = () => false;
+  await page.go('/world-map/');
+  assert.equal(await until('v4b', () => page.run(versions)), 'v4b v4b');
+  await page.close();
+});
+
 test('一覧表と中身が合わないファイルは保存しない', async () => {
   publish('v5'); writeFileSync(join(root, 'world-map/data.json'), '"壊れた版"');
   const page = await open('/world-map/');
-  await until('表示', () => page.run(`window.code === 'v4'`));
+  await until('表示', () => page.run(`window.code === 'v4b'`));
   await new Promise(r => setTimeout(r, 1500));
   assert.equal(await page.run(count('staged')), 0);
-  assert.equal(await page.run(versions), 'v4 v4');
+  assert.equal(await page.run(versions), 'v4b v4b');
   await page.close();
 });

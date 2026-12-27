@@ -1,6 +1,6 @@
 // 全サイトを端末に保存し、変わったファイルだけ取り直す。画面の動きを妨げないよう、別スレッド（Worker）で動く。
 // 途中で閉じても、取り終えたファイルは残り、次に開いたとき続きから始まる。保存の形は sw.js の先頭を参照
-const KEY = '/__offline/', PARALLEL = 8;
+const KEY = '/__offline/', PARALLEL = 32; // 1つの応答に0.2〜0.3秒かかるので、同時に取る数で全体の速さが決まる
 const page = new URL(location).searchParams.get('page');
 
 async function listOf(site) {
@@ -10,14 +10,26 @@ async function listOf(site) {
   return res.json();
 }
 
-async function download(store, site, path, hash) {
+async function get(site, path, hash) {
   const res = await fetch(`${site}${path.split('/').map(encodeURIComponent).join('/')}?offline=${hash}`, { cache: 'no-store' });
   if (!res.ok) throw new Error(`${site}${path} ${res.status}`);
   const body = await res.arrayBuffer();
   const digest = [...new Uint8Array(await crypto.subtle.digest('SHA-256', body))].map(b => b.toString(16).padStart(2, '0')).join('');
   // 公開の切り替わりの最中など、一覧表と違う版が届いたら保存しない
   if (!digest.startsWith(hash)) throw new Error(`${site}${path} が一覧表と違う`);
-  await store.put(KEY + 'file/' + hash, new Response(body, { headers: { 'content-type': res.headers.get('content-type') ?? '' } }));
+  return new Response(body, { headers: { 'content-type': res.headers.get('content-type') ?? '' } });
+}
+// 数千個取ると、たまに1つだけ失敗する。全体を止めず、そのファイルだけ取り直す
+async function download(store, site, path, hash) {
+  for (let wait = 500; ; wait *= 3) {
+    let file;
+    try { file = await get(site, path, hash); } catch (e) {
+      if (wait > 4500) throw e;
+      await new Promise(r => setTimeout(r, wait));
+      continue;
+    }
+    return store.put(KEY + 'file/' + hash, file);
+  }
 }
 
 // どの版からも使われていないファイルを消す。staged を先に読む（逆だと、間に切り替わった版を見落とす）
