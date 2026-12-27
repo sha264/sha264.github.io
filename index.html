@@ -4,16 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<title>ビジュアル図鑑</title>
+<title>可視化ツール</title>
 <style>
 /* Treepad のツリー表示の値。長さは em（13px = 1em）で、文字の大きさを変えると全体が拡大縮小する */
 :root {
   color-scheme: light dark;
   --surface: #fff; --ink: #202020; --wire: #9a9a9a;
   --root: #a9d3b8; --node: #e3f0e7; --hover: #e5e5e5; --focus: #226348;
+  --button: #f7f7f7; --button-hover: #ededed; --icon: #404040;
 }
 @media (prefers-color-scheme: dark) {
-  :root { --surface: #1f1f1f; --ink: #ccc; --root: #4e5c53; --node: #313633; --hover: #4e5c53; --focus: #a9d3b8; }
+  :root { --surface: #1f1f1f; --ink: #ccc; --root: #4e5c53; --node: #313633; --hover: #4e5c53; --focus: #a9d3b8; --button: #2b2b2b; --button-hover: #383838; --icon: #ccc; }
 }
 * { box-sizing: border-box; }
 body {
@@ -29,6 +30,13 @@ a::before { content: ""; position: absolute; top: -.2em; right: -.35em; bottom: 
 @media (hover: hover) { a:hover { background: var(--hover); } }
 a:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 
+/* 右上のホームボタン。押せる範囲は見た目より広い44px。木の外にあるので拡大されない */
+button { position: fixed; top: 14px; right: 14px; z-index: 1; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 6px; background: var(--button); color: var(--icon); cursor: pointer; touch-action: none; -webkit-tap-highlight-color: transparent; }
+button::before { content: ""; position: absolute; top: -6px; right: -6px; bottom: -6px; left: -6px; }
+button:active { background: var(--button-hover); }
+@media (hover: hover) { button:hover { background: var(--button-hover); } }
+button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
 /* 枝は「親・線・子」の3列の grid。子1つに4行（前の間隔2行、ノードの上半分と下半分）を使うので、
    どの子の中心も行の境目になり、親の中心はいつも30番の境目にくる。線は境目から境目まで伸びる */
 div { position: relative; display: grid; grid-template-columns: auto 3.077em auto; grid-template-rows: repeat(56, auto); align-content: start; justify-items: start; }
@@ -42,8 +50,10 @@ li:not(.b) + li:not(.b)::before { height: .154em; }
 /* 上下の子への曲線（上は裏返す）と、まっすぐな線 */
 svg { position: absolute; top: 0; left: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; grid-column: 2 / 3; grid-row: 30 / var(--at); transform: scaleY(var(--turn)); }
 symbol { overflow: visible; }
-path { fill: none; stroke: var(--wire); stroke-width: 1.5px; vector-effect: non-scaling-stroke; }
-li::after { content: ""; position: absolute; top: -.75px; left: 0; width: 100%; height: 1.5px; background: var(--wire); pointer-events: none; grid-column: 2 / 3; grid-row: var(--at); opacity: calc(1 - var(--turn) * var(--turn)); }
+path { fill: none; stroke: var(--wire); stroke-width: .115em; vector-effect: non-scaling-stroke; }
+li::after { content: ""; position: absolute; top: -.058em; left: 0; width: 100%; height: .115em; background: var(--wire); pointer-events: none; grid-column: 2 / 3; grid-row: var(--at); opacity: calc(1 - var(--turn) * var(--turn)); }
+button svg { position: static; display: block; width: 22px; height: 22px; margin: auto; }
+button path { stroke: currentColor; stroke-width: 1.65px; stroke-linecap: round; stroke-linejoin: round; vector-effect: none; }
 
 /* 名前のノード */
 main > div > span { background: var(--root); font-weight: 720; }
@@ -66,8 +76,9 @@ li:nth-child(12) { --i: 12; } li:first-child:nth-last-child(12), li:first-child:
 </head>
 <body>
 <svg style="width:0;height:0" aria-hidden="true"><symbol id="w" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 0C45 0 55 100 100 100"/></symbol></svg>
+<button type="button" aria-label="全体を表示" title="全体を表示" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 5l8 6.5M6.5 10v9h11v-9"/></svg></button>
 <main>
-<div><span>ビジュアル図鑑</span>
+<div><span>可視化ツール</span>
 <ul>
 <li class="b"><svg aria-hidden="true"><use href="#w"/></svg><div><span><a href="https://www.treepad.app/">Treepad</a></span>
 <ul>
@@ -80,14 +91,18 @@ li:nth-child(12) { --i: 12; } li:first-child:nth-last-child(12), li:first-child:
 <li><svg aria-hidden="true"><use href="#w"/></svg><span><a href="https://sha264.github.io/socionics-pages/beginner.html">入門</a></span></li>
 <li><svg aria-hidden="true"><use href="#w"/></svg><span><a href="https://sha264.github.io/socionics-pages/reference.html">早見表</a></span></li>
 </ul></div></li>
+<li class="b"><svg aria-hidden="true"><use href="#w"/></svg><div><span>マップ</span>
+<ul>
 <li><svg aria-hidden="true"><use href="#w"/></svg><span><a href="https://sha264.github.io/world-map/">世界地図</a></span></li>
+<li><svg aria-hidden="true"><use href="#w"/></svg><span><a href="https://sha264.github.io/rail-map/">日本の路線図</a></span></li>
+</ul></div></li>
 <li><svg aria-hidden="true"><use href="#w"/></svg><span><a href="https://sha264.github.io/computer-zoom/">コンピュータの階層</a></span></li>
 </ul></div>
 </main>
 <script>
-// 拡大縮小（ホイール・ピンチ・＋−キー）と移動（ドラッグ・矢印キー）。余白のダブルクリックか 0 キーで元に戻る
-const main = document.querySelector('main'), MIN = .5, MAX = 8;
-let x = 0, y = 0, z = 1, moved = false;
+// 拡大縮小（ホイール・ピンチ・＋−キー）と移動（ドラッグ・矢印キー）。右上のボタン・余白のダブルクリック・0 キーで全体を表示
+const main = document.querySelector('main'), button = document.querySelector('button'), MIN = .5, MAX = 8;
+let x = 0, y = 0, z = 1, moved = false, whole = true, frame = 0;
 const fingers = new Map();
 
 function show() {
@@ -97,14 +112,39 @@ function show() {
   x = Math.max(-mx, Math.min(mx, x)); y = Math.max(-my, Math.min(my, y));
   main.style.setProperty('--x', x + 'px'); main.style.setProperty('--y', y + 'px');
 }
-function move(dx, dy) { x += dx; y += dy; show(); }
+// 手で動かし始めたら、全体表示への動きを止める
+function take() { cancelAnimationFrame(frame); whole = false; }
+function move(dx, dy) { take(); x += dx; y += dy; show(); }
 // 画面上の点 (px, py) を動かさずに k 倍する
 function zoom(k, px = innerWidth / 2, py = innerHeight / 2) {
-  const next = Math.max(MIN, Math.min(MAX, z * k));
+  take();
+  const next = Math.max(Math.min(MIN, z), Math.min(MAX, z * k));
   k = next / z; z = next; px -= innerWidth / 2; py -= innerHeight / 2;
   x = px - (px - x) * k; y = py - (py - y) * k; show();
 }
-function reset() { x = y = 0; z = 1; show(); }
+// 木全体が画面に収まる倍率。余白は左右32px・上下44px（Treepad と同じ）で、文字は Treepad の上限の 2.5 倍まで。
+// 右上のボタンに重ならないよう、上か右のどちらかはボタンの分（58px）空ける
+function fitting() {
+  main.style.setProperty('--z', 1);
+  const { width, height } = main.getBoundingClientRect(), font = parseFloat(getComputedStyle(main).fontSize);
+  main.style.setProperty('--z', z);
+  const fit = (mx, my) => Math.min((innerWidth - 2 * mx) / width, (innerHeight - 2 * my) / height);
+  return Math.max(.1, Math.min(2.5 * 13 / font, Math.max(fit(32, 58), fit(58, 44))));
+}
+function home(animate) {
+  cancelAnimationFrame(frame); whole = true;
+  const from = { x, y, z }, to = fitting(), began = performance.now();
+  const time = animate && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 230 : 0;
+  const step = now => {
+    const t = time ? Math.max(0, Math.min(1, (now - began) / time)) : 1, rest = (1 - t) ** 3;
+    x = from.x * rest; y = from.y * rest; z = to + (from.z - to) * rest; show();
+    if (t < 1) frame = requestAnimationFrame(step);
+  };
+  step(began);
+}
+button.addEventListener('click', () => home(true));
+button.hidden = false;
+home();
 
 addEventListener('wheel', e => {
   e.preventDefault();
@@ -119,7 +159,7 @@ function grip() {
 }
 let start;
 addEventListener('pointerdown', e => {
-  if (e.button) return;
+  if (e.button || e.target.closest('button')) return;
   if (!fingers.size) { moved = false; start = { x: e.clientX, y: e.clientY }; }
   fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
   if (fingers.size > 1) moved = true;
@@ -138,7 +178,7 @@ for (const t of ['pointerup', 'pointercancel']) addEventListener(t, e => fingers
 // 動かした直後の click でリンクを開かない（detail が 0 はキーボード）
 addEventListener('click', e => { if (moved && e.detail) e.preventDefault(); }, true);
 addEventListener('dragstart', e => e.preventDefault());
-addEventListener('dblclick', e => { if (!e.target.closest('a')) reset(); });
+addEventListener('dblclick', e => { if (!e.target.closest('a, button')) home(true); });
 
 // Mac の Safari のトラックパッドのピンチ（iPhone では上の指の処理に任せる）
 let last;
@@ -150,7 +190,7 @@ addEventListener('gesturechange', e => {
 }, { passive: false });
 
 const keys = {
-  '+': () => zoom(1.25), '=': () => zoom(1.25), '-': () => zoom(.8), 0: reset,
+  '+': () => zoom(1.25), '=': () => zoom(1.25), '-': () => zoom(.8), 0: () => home(true),
   ArrowLeft: () => move(60, 0), ArrowRight: () => move(-60, 0), ArrowUp: () => move(0, 60), ArrowDown: () => move(0, -60),
 };
 addEventListener('keydown', e => {
@@ -163,7 +203,8 @@ addEventListener('focusin', e => {
   if (!fingers.size && (r.left < 0 || r.top < 0 || r.right > innerWidth || r.bottom > innerHeight))
     move(innerWidth / 2 - (r.left + r.right) / 2, innerHeight / 2 - (r.top + r.bottom) / 2);
 });
-addEventListener('resize', show);
+// 画面の回転や大きさの変化。全体を表示していたなら、そのまま収め直す
+addEventListener('resize', () => whole ? home() : show());
 </script>
 </body>
 </html>
