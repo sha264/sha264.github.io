@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<!-- 2つのノードを枝でつないだ sha264 の S。図柄は maskable で切られない中央の円（半径 204）に収める。PNG は build.sh で作る -->
+<rect width="512" height="512" rx="112" fill="#a9d3b8"/>
+<path d="M352 146H219A55 55 0 0 0 219 256H293A55 55 0 0 1 293 366H160" fill="none" stroke="#226348" stroke-width="46"/>
+<g fill="#fff" stroke="#226348" stroke-width="28"><circle cx="352" cy="146" r="40"/><circle cx="160" cy="366" r="40"/></g>
+</svg>
